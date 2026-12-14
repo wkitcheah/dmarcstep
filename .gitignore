@@ -1,0 +1,28 @@
+# Binaries
+/dmarcstep
+/dmarcstep.exe
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+
+# Local scope policies, snapshots and results (may name real, authorized domains)
+scope.local.json
+*.local.json
+/snapshots/
+/output/
+*.log
+
+# Go tooling
+coverage.*
+*.prof
+go.work
+go.work.sum
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+

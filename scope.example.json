@@ -1,0 +1,6 @@
+{
+  "allowlist": [
+    "example.com"
+  ],
+  "denylist": []
+}
