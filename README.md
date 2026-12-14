@@ -10,7 +10,7 @@ Single static binary. Go standard library only. No accounts, no API keys.
 
 ## Status
 
-Early scaffold. Working today: DNS snapshot, lint, drift diff. Planned: DMARC aggregate (`rua`) report ingestion to say when it is safe to move from `p=none` to `p=quarantine` and `p=reject`. DNS alone cannot tell you that, so dmarcstep does not guess.
+Early scaffold. Working today: DNS snapshot, lint, drift diff, and `dmarcstep advise`, which reads DMARC aggregate (`rua`) reports and says when it is safe to tighten your policy. See [docs/ADVISE.md](docs/ADVISE.md).
 
 ## Install / build
 
@@ -49,6 +49,16 @@ Track drift:
 | `--timeout` | Overall time limit (default `2m`, max `10m`). |
 
 Exit codes: `0` clean run, `1` partial failure (some lookups failed; the rest is still printed), `2` usage, policy or scope error (nothing is queried), `3` findings or drift past your threshold (takes precedence over `1`).
+
+## Advising on enforcement
+
+DNS alone cannot show that it is safe to move from `p=none` to `p=quarantine` or `p=reject`; that takes the aggregate reports receivers send you. `advise` reads them offline and gives a verdict plus the exact next record:
+
+```sh
+./dmarcstep advise --scope scope.local.json --domain example.com reports/
+```
+
+It reads `.xml`, `.xml.gz` and `.zip` files (or directories of them), makes one DNS lookup for `_dmarc.<domain>`, and never changes DNS. See [docs/ADVISE.md](docs/ADVISE.md).
 
 ## What it checks
 

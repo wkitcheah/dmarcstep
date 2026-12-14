@@ -57,6 +57,9 @@ func main() {
 }
 
 func run(args []string, stdout, stderr io.Writer, newResolver func() (dns.Resolver, error)) int {
+	if len(args) > 0 && args[0] == "advise" {
+		return runAdvise(args[1:], stdout, stderr, newResolver)
+	}
 	fs := flag.NewFlagSet("dmarcstep", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	var (

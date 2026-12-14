@@ -60,7 +60,29 @@ DKIM keys live at `<selector>._domainkey.<domain>`, and DNS cannot list selector
 
 Finding no selector is reported as `info` only: it may just mean your selector is not on the list.
 
-## 6. Exit codes
+## 6. Decide when to tighten DMARC (`advise`)
+
+The checks above flag `p=none` and a missing `rua=`, but DNS alone cannot tell you it is safe to enforce. That takes the aggregate reports that receiving mail servers send to your `rua=` address. `advise` reads them offline and gives a verdict plus the exact next record to publish:
+
+```sh
+./dmarcstep advise --scope scope.local.json --domain example.com reports/
+```
+
+Save the report attachments (`.xml`, `.xml.gz` or `.zip`) into a folder first, and let them build up for at least two weeks. Flags go before the folder or file paths.
+
+The verdict is one of `READY`, `NOT READY`, `NEEDS REVIEW`, `INSUFFICIENT DATA`, `DONE` or `NO POLICY`. When it is `NOT READY`, it lists each sender that authenticates but does not align with your domain, where it is sending from, and what to change in that service. When it is `READY`, it prints the next record, for example:
+
+```
+v=DMARC1; p=quarantine; pct=10; rua=mailto:dmarc-reports@example.com
+```
+
+Publish it, wait a week for new reports, and run `advise` again. The full walkthrough, thresholds, the pct ramp and the limits of the analysis are in [ADVISE.md](ADVISE.md).
+
+`advise` never changes DNS and makes one lookup, for `_dmarc.<domain>`.
+
+## 7. Exit codes
+
+For the main check:
 
 | Code | Meaning |
 |------|---------|
@@ -69,13 +91,12 @@ Finding no selector is reported as `info` only: it may just mean your selector i
 | 2 | Usage, scope-policy or baseline error. Nothing was queried. |
 | 3 | A finding at or above `--fail-on`, or drift with `--fail-on-drift`. Takes precedence over 1. |
 
-## 7. Troubleshooting
+`advise` uses `0` for a completed analysis, `1` when a report file could not be read or the live record could not be fetched, `2` for usage or scope errors, and `3` only with `--fail-unless-ready` when the verdict is not `ready` or `done`.
+
+## 8. Troubleshooting
 
 - **`domain out of scope`**: the domain is not in the allowlist, or is denylisted. Wildcards do not match the apex.
 - **`invalid domain`**: IP addresses and bare labels are rejected; give unicode names as punycode (`xn--...`).
 - **Repeated `upstream status 429`**: the resolver is rate limiting you. Run less often.
 - **`not writing --snapshot-out`**: some lookup failed this run. Re-run when the resolver is healthy.
-
-## 8. Moving from `p=none` to enforcement
-
-dmarcstep flags `p=none` and a missing `rua=`, but it cannot yet tell you that it is safe to enforce: that requires reading DMARC aggregate reports, which is on the roadmap. Until then, publish `rua=`, review the reports (a tool such as `parsedmarc` works), and only move to `p=quarantine; pct=10` once every legitimate sender passes.
+- **`advise` says `INSUFFICIENT DATA`**: there are too few days or messages, no reports for this exact domain, or the newest report is more than 14 days old. See the Evidence line for what was skipped, and [ADVISE.md](ADVISE.md#7-troubleshooting) for each message.
