@@ -58,6 +58,14 @@ DKIM keys live at `<selector>._domainkey.<domain>`, and DNS cannot list selector
 ./dmarcstep --scope scope.local.json --domain example.com --selectors acme2024,mailer
 ```
 
+For a longer list, keep one selector per line in a file (blank lines and `#` comments are allowed, at most 500 selectors, 64 KiB) and combine it with `--selectors` if you like:
+
+```sh
+./dmarcstep --scope scope.local.json --domain example.com --selectors-from selectors.local.txt
+```
+
+Every selector is validated before the first DNS query, and each one costs one TXT lookup under `_domainkey.<your domain>`.
+
 Finding no selector is reported as `info` only: it may just mean your selector is not on the list.
 
 ## 6. Decide when to tighten DMARC (`advise`)

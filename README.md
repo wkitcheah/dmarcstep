@@ -41,6 +41,7 @@ Track drift:
 | `--domain` | Domain to check (required). URLs, uppercase, ports and trailing dots are canonicalized. |
 | `--json` | JSON report instead of a table. |
 | `--selectors` | Extra DKIM selectors to probe, comma-separated. A built-in list of common selectors (Google, Microsoft 365, Mailchimp, SendGrid, Zoho, Proton, ...) is probed by default. |
+| `--selectors-from` | File of extra DKIM selectors, one per line (`#` comments, max 500). |
 | `--no-default-selectors` | Probe only the selectors you give. |
 | `--baseline` | Snapshot to compare against; adds a drift section. |
 | `--snapshot-out` | Write this run's snapshot. Refused if any lookup failed, so an outage cannot become your baseline. |

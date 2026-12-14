@@ -67,7 +67,8 @@ func run(args []string, stdout, stderr io.Writer, newResolver func() (dns.Resolv
 		target      = fs.String("domain", "", "domain to check (required)")
 		asJSON      = fs.Bool("json", false, "emit JSON instead of a table")
 		selectors   = fs.String("selectors", "", "extra DKIM selectors to probe, comma-separated")
-		noDefault   = fs.Bool("no-default-selectors", false, "probe only the selectors given with --selectors")
+		selectorsIn = fs.String("selectors-from", "", "file of extra DKIM selectors, one per line ('#' comments)")
+		noDefault   = fs.Bool("no-default-selectors", false, "probe only the selectors given with --selectors/--selectors-from")
 		baseline    = fs.String("baseline", "", "snapshot file to compare against (drift report)")
 		snapshotOut = fs.String("snapshot-out", "", "write this run's snapshot to a file (refused if any lookup failed)")
 		failOn      = fs.String("fail-on", "", "exit 3 when a finding at or above this severity exists: info, low, medium, high")
@@ -115,6 +116,13 @@ func run(args []string, stdout, stderr io.Writer, newResolver func() (dns.Resolv
 	sels, err := selectorList(*selectors, !*noDefault)
 	if err != nil {
 		return usage("%v", err)
+	}
+	if *selectorsIn != "" {
+		fromFile, err := loadSelectorsFile(*selectorsIn)
+		if err != nil {
+			return usage("%v", err)
+		}
+		sels = append(sels, fromFile...)
 	}
 
 	// Everything that can fail on input happens before the first DNS query.
