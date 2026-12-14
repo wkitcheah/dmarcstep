@@ -13,7 +13,7 @@ const (
 	maxSelectorsFileBytes = 64 << 10
 	// maxFileSelectors bounds the DNS queries a list can cause (one TXT
 	// lookup per selector).
-	maxFileSelectors = 500
+	maxFileSelectors = 200
 )
 
 // loadSelectorsFile reads DKIM selectors from a local file: one per line,

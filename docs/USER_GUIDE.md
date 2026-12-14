@@ -58,7 +58,7 @@ DKIM keys live at `<selector>._domainkey.<domain>`, and DNS cannot list selector
 ./dmarcstep --scope scope.local.json --domain example.com --selectors acme2024,mailer
 ```
 
-For a longer list, keep one selector per line in a file (blank lines and `#` comments are allowed, at most 500 selectors, 64 KiB) and combine it with `--selectors` if you like:
+For a longer list, keep one selector per line in a file (blank lines and `#` comments are allowed, at most 200 selectors, 64 KiB) and combine it with `--selectors` if you like:
 
 ```sh
 ./dmarcstep --scope scope.local.json --domain example.com --selectors-from selectors.local.txt
