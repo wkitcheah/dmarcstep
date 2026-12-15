@@ -56,7 +56,7 @@ You should see something like `go version go1.23.4 darwin/arm64`. The number aft
 ### Step 3. Install dmarcstep
 
 ```sh
-go install github.com/wkitcheah/dmarcstep/cmd/dmarcstep@latest
+go install github.com/wkitcheah/dmarcstep/cmd/dmarcstep@v0.1.0
 ```
 
 The first run downloads the program and builds it, which can take a minute. Nothing is printed when it succeeds. (There is no ready-made download; Go builds the program for you from the public source code.)
@@ -67,7 +67,7 @@ The first run downloads the program and builds it, which can take a minute. Noth
 dmarcstep --version
 ```
 
-You should see a line starting with `dmarcstep`, for example `dmarcstep v0.0.0-20261214085445-d93c0c9260f8`. The long number is the build date and the exact source version; see [section 1](#1-installation). If instead you see **"command not found"** (macOS/Linux) or **"not recognized"** (Windows), the program was installed but your terminal does not look in that folder yet. Fix it for the current window:
+You should see `dmarcstep v0.1.0`. See [section 1](#1-installation) for what other version strings mean. If instead you see **"command not found"** (macOS/Linux) or **"not recognized"** (Windows), the program was installed but your terminal does not look in that folder yet. Fix it for the current window:
 
 - **macOS / Linux:**
 
@@ -205,10 +205,10 @@ Requires **Go 1.22 or higher**. `dmarcstep` has **no third-party dependencies** 
 **Option 1: `go install`.**
 
 ```sh
-go install github.com/wkitcheah/dmarcstep/cmd/dmarcstep@latest
+go install github.com/wkitcheah/dmarcstep/cmd/dmarcstep@v0.1.0
 ```
 
-The program is placed in `$(go env GOPATH)/bin` (or in `$GOBIN` if you have set it).
+Replace `v0.1.0` with a newer tag to upgrade, or with `latest` to take the newest tagged release. The program is placed in `$(go env GOPATH)/bin` (or in `$GOBIN` if you have set it).
 
 **Option 2: build from a checkout.**
 
@@ -220,7 +220,7 @@ go build ./cmd/dmarcstep
 
 This leaves a `dmarcstep` program in the current folder; run it as `./dmarcstep`. Examples in the rest of this guide write `dmarcstep` and assume it is on your PATH; use `./dmarcstep` if you built it in place.
 
-**Versions.** The project does not publish numbered releases yet, so `@latest` gives you the newest source, and `dmarcstep --version` prints a version like `v0.0.0-20261214085445-d93c0c9260f8` (build date, then the commit it was built from). A build that carries no version information prints `dmarcstep dev`. To pin an exact version, put a commit hash after the `@` instead of `latest`.
+**Versions.** The first tagged release is `v0.1.0`, and `dmarcstep --version` prints `dmarcstep v0.1.0` for it. The project is pre-1.0, so flags and output may change between releases. A build from a checkout that is not exactly at a tag prints a version like `v0.1.1-0.20261215000000-abcdef123456` (the build date and the commit it was built from), possibly ending in `+dirty` if you changed files. A build that carries no version information prints `dmarcstep dev`.
 
 ### Flags
 

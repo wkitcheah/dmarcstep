@@ -19,7 +19,7 @@ New here? Start with the **[User guide](docs/USER_GUIDE.md)**: a step-by-step fi
 ## Install / build
 
 ```sh
-go install github.com/wkitcheah/dmarcstep/cmd/dmarcstep@latest
+go install github.com/wkitcheah/dmarcstep/cmd/dmarcstep@v0.1.0
 ```
 
 Or build from a checkout:
