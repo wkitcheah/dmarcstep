@@ -58,10 +58,18 @@ func Run(ctx context.Context, res dns.Resolver, d scope.ValidatedDomain, selecto
 	}
 	name := d.String()
 	snap := snapshot.New(name)
+	skipNoted := false // the "run stopped" error is recorded once, not per skipped lookup
 
 	lookup := func(key, qname, qtype string) []string {
-		if ctx.Err() != nil {
+		if err := ctx.Err(); err != nil {
+			// The time limit passed before this lookup started. Mark it failed
+			// AND record why (once), so the run is reported as incomplete: exit 1,
+			// no --snapshot-out, rather than looking like a clean run.
 			r.Failed[key] = true
+			if !skipNoted {
+				skipNoted = true
+				r.Errors = append(r.Errors, fmt.Errorf("run stopped before every lookup was made: %w", err))
+			}
 			return nil
 		}
 		out, err := res.Lookup(ctx, qname, qtype)
@@ -162,7 +170,7 @@ func countSPF(ctx context.Context, res dns.Resolver, self, root string, r *Resul
 			lowerBound = true
 			return
 		}
-		if depth >= maxSPFDepth || ctx.Err() != nil {
+		if depth >= maxSPFDepth {
 			return
 		}
 		var targets []string
@@ -175,6 +183,16 @@ func countSPF(ctx context.Context, res dns.Resolver, self, root string, r *Resul
 			targets = append(targets, s.Redirect)
 		}
 		sort.Strings(targets)
+		if len(targets) > 0 {
+			if err := ctx.Err(); err != nil {
+				// The time limit passed with includes still to follow, so the
+				// count may be too low. Say so rather than report a smaller
+				// number as if it were exact.
+				r.Errors = append(r.Errors, fmt.Errorf("spf chain: count stopped early: %w", err))
+				lowerBound = true
+				return
+			}
+		}
 		for _, t := range targets {
 			if onStack[t] { // include loop: the receiver would error, we just stop descending
 				continue

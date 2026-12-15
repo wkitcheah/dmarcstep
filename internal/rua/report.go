@@ -33,11 +33,11 @@ type Report struct {
 
 // Policy is the DMARC policy the receiver says it applied.
 type Policy struct {
-	P     string
-	SP    string
-	ADKIM string
-	ASPF  string
-	Pct   int // 100 when absent
+	P     string `json:"p"`
+	SP    string `json:"sp"`
+	ADKIM string `json:"adkim"`
+	ASPF  string `json:"aspf"`
+	Pct   int    `json:"pct"` // 100 when absent
 }
 
 // Record is one row: messages from one source IP with one evaluation result.

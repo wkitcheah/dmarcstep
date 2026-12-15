@@ -13,6 +13,7 @@ import (
 	"net/netip"
 	"os"
 	"strings"
+	"unicode"
 )
 
 var (
@@ -99,6 +100,9 @@ func compile(entries []string) ([]rule, error) {
 		if _, err := netip.ParsePrefix(e); err == nil {
 			return nil, fmt.Errorf("%q: IP and CIDR entries are not supported (dmarcstep checks domains)", raw)
 		}
+		if strings.Contains(e, "://") || strings.ContainsAny(e, "/?#") {
+			return nil, fmt.Errorf("%q: entries are domain names, not URLs", raw)
+		}
 		if err := validateName(e); err != nil {
 			return nil, fmt.Errorf("%q: %v", raw, err)
 		}
@@ -153,11 +157,14 @@ func validateName(s string) error {
 		if label[0] == '-' || label[len(label)-1] == '-' {
 			return errors.New("label starts or ends with '-'")
 		}
-		for i := 0; i < len(label); i++ {
-			c := label[i]
-			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') {
+		for _, c := range label { // runes, so a non-ASCII character is reported whole
+			if c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-' {
+				continue
+			}
+			if c > unicode.MaxASCII {
 				return fmt.Errorf("invalid character %q (use punycode for unicode names)", c)
 			}
+			return fmt.Errorf("invalid character %q", c)
 		}
 	}
 	return nil
