@@ -107,6 +107,7 @@ func Run(ctx context.Context, res dns.Resolver, d scope.ValidatedDomain, selecto
 		}
 		seen[sel] = true
 		r.SelectorsProbed++
+		snap.Probed = append(snap.Probed, sel)
 		var keys []string
 		for _, t := range lookup("dkim:"+sel, sel+"._domainkey."+name, "TXT") {
 			if records.IsDKIM(t) {
@@ -118,6 +119,7 @@ func Run(ctx context.Context, res dns.Resolver, d scope.ValidatedDomain, selecto
 		}
 	}
 
+	sort.Strings(snap.Probed)
 	r.Snapshot = snap
 	if len(spf) > 0 && !r.Failed["spf"] {
 		r.SPFLookups, r.SPFLookupsLowerBound = countSPF(ctx, res, name, spf[0], &r)

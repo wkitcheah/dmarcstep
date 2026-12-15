@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strings"
 )
 
 // CurrentVersion is the snapshot file format version.
@@ -23,6 +24,11 @@ type Snapshot struct {
 	MX      []string            `json:"mx"`
 	MTASTS  []string            `json:"mta_sts"`
 	DKIM    map[string][]string `json:"dkim"` // selector -> records
+	// Probed lists the DKIM selectors that were looked up. Absence of a
+	// selector from DKIM only means something if it was probed, so Diff
+	// compares a selector only when both snapshots probed it. Empty means
+	// unknown (a snapshot written before this field existed).
+	Probed []string `json:"probed_selectors,omitempty"`
 }
 
 // New returns an empty snapshot with non-nil slices and maps, so JSON never has nulls.
@@ -79,6 +85,12 @@ func (s Snapshot) flatten() map[string][]string {
 // Diff reports records that changed from old to cur, sorted by record name.
 // Record keys listed in skip are ignored: use it for lookups that failed in
 // this run, so an outage is never reported as "record removed".
+//
+// A DKIM selector is also ignored unless both snapshots probed it, so
+// running with a different selector set than the baseline never looks like
+// a key appearing or disappearing. A snapshot with no Probed list (written
+// by an older version) is treated as having probed everything, which keeps
+// the old behaviour for it.
 func Diff(old, cur Snapshot, skip map[string]bool) []Change {
 	a, b := old.flatten(), cur.flatten()
 	keys := map[string]bool{}
@@ -88,11 +100,18 @@ func Diff(old, cur Snapshot, skip map[string]bool) []Change {
 	for k := range b {
 		keys[k] = true
 	}
+	oldProbed, curProbed := probedSet(old), probedSet(cur)
 	var names []string
 	for k := range keys {
-		if !skip[k] {
-			names = append(names, k)
+		if skip[k] {
+			continue
 		}
+		if sel, ok := strings.CutPrefix(k, "dkim:"); ok {
+			if (oldProbed != nil && !oldProbed[sel]) || (curProbed != nil && !curProbed[sel]) {
+				continue
+			}
+		}
+		names = append(names, k)
 	}
 	sort.Strings(names)
 	var out []Change
@@ -103,6 +122,19 @@ func Diff(old, cur Snapshot, skip map[string]bool) []Change {
 		}
 	}
 	return out
+}
+
+// probedSet returns the probed selectors as a set, or nil when the snapshot
+// does not say (meaning: assume every selector was probed).
+func probedSet(s Snapshot) map[string]bool {
+	if len(s.Probed) == 0 {
+		return nil
+	}
+	m := make(map[string]bool, len(s.Probed))
+	for _, p := range s.Probed {
+		m[p] = true
+	}
+	return m
 }
 
 // setDiff returns the sorted elements of x that are not in y.
