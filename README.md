@@ -12,7 +12,17 @@ Single static binary. Go standard library only. No accounts, no API keys.
 
 Early scaffold. Working today: DNS snapshot, lint, drift diff, and `dmarcstep advise`, which reads DMARC aggregate (`rua`) reports and says when it is safe to tighten your policy. See [docs/ADVISE.md](docs/ADVISE.md).
 
+## Documentation
+
+New here? Start with the **[User guide](docs/USER_GUIDE.md)**: a step-by-step first run for people new to the command line, then scope policies, drift tracking, exit codes, automation and troubleshooting. For deciding when to enforce DMARC, see [docs/ADVISE.md](docs/ADVISE.md).
+
 ## Install / build
+
+```sh
+go install github.com/wkitcheah/dmarcstep/cmd/dmarcstep@latest
+```
+
+Or build from a checkout:
 
 ```sh
 go build ./cmd/dmarcstep
