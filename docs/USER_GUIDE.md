@@ -298,7 +298,7 @@ The repository's `scope.example.json` is the same shape with an empty denylist.
 |-------|-----|------|
 | `*.com` | A wildcard on a bare top-level domain would put a whole namespace in scope. | `allowlist: "*.com": bare-TLD wildcards are not allowed` |
 | `203.0.113.0/24`, an IP | `dmarcstep` checks domains, not addresses. | `allowlist: "203.0.113.0/24": IP and CIDR entries are not supported (dmarcstep checks domains)` |
-| `https://example.com` | Entries are domain names, not URLs. | `allowlist: "https://example.com": invalid character ':' (use punycode for unicode names)` |
+| `https://example.com` | Entries are domain names, not URLs. | `allowlist: "https://example.com": entries are domain names, not URLs` |
 | `{"allow_list": [...]}` | Unknown keys (typos) are errors, never ignored. | `json: unknown field "allow_list"` |
 | `{}` | An allowlist is required. | `allowlist is empty` |
 
@@ -729,7 +729,8 @@ Messages below are quoted from the program. `<...>` marks a value that varies.
 | `dmarcstep: domain out of scope: staging.example.com is denylisted` | A denylist entry matched. Remove it or choose another domain. |
 | `dmarcstep: invalid domain: IP addresses are not supported` | `--domain` must be a domain name, not an IP. |
 | `dmarcstep: invalid domain: need a registrable domain, not a bare label` | A single word such as `localhost`. Give a full domain. |
-| `dmarcstep: invalid domain: invalid character ' ' (use punycode for unicode names)` | The domain contains a space or another disallowed character. For Unicode names use punycode (`xn--...`). A non-ASCII character is shown as its first byte, so the character in the message may look garbled. |
+| `dmarcstep: invalid domain: invalid character ' '` | The domain contains a space or another character that is not a letter, digit, hyphen or dot. The character is named in the message. |
+| `dmarcstep: invalid domain: invalid character 'ü' (use punycode for unicode names)` | A non-ASCII character. Write Unicode names in punycode (`xn--...`). |
 | `dmarcstep: invalid scope policy: open <file>: no such file or directory` | The `--scope` path is wrong. |
 | `dmarcstep: invalid scope policy: EOF` | The scope file is empty. |
 | `dmarcstep: invalid scope policy: json: unknown field "allow_list"` | A key is misspelled; only `allowlist` and `denylist` exist. |
@@ -754,7 +755,7 @@ ERRORS (1) - results above are incomplete
   dns: TXT _dmarc.example.com: upstream status 429
 ```
 
-`upstream status 429` (or `5xx`) means the resolver is rate limiting or unwell. `dmarcstep` already retried 3 times with a short wait; wait a few minutes and run again rather than looping. Other messages you may see: `dns: TXT <name>: resolver returned rcode <n>` (the resolver reported an error, such as a server failure), `dns: TXT <name>: bad response: ...`, `dns: TXT <name>: response too large`, and `dns: TXT <name>: context deadline exceeded` (raise `--timeout`). `spf chain: dns: ...` means an SPF include could not be fetched, so the lookup count may be low. These network messages come from the code; they were not reproduced against the live service for this guide.
+`upstream status 429` (or `5xx`) means the resolver is rate limiting or unwell. `dmarcstep` already retried 3 times with a short wait; wait a few minutes and run again rather than looping. Other messages you may see: `dns: TXT <name>: resolver returned rcode <n>` (the resolver reported an error, such as a server failure), `dns: TXT <name>: bad response: ...`, `dns: TXT <name>: response too large`, and `dns: TXT <name>: context deadline exceeded` (raise `--timeout`). `spf chain: dns: ...` means an SPF include could not be fetched, so the lookup count may be low. `run stopped before every lookup was made: context deadline exceeded` means the `--timeout` passed before the run finished; the lookups it never made are marked failed (so they are not reported as missing records or drift) and no snapshot is written. `spf chain: count stopped early: ...` is the same limit reached while following SPF includes, and the count is then shown with a plus, like `3+ of 10`. In both cases raise `--timeout`. These network messages come from the code; they were not reproduced against the live service for this guide.
 
 **`dmarcstep: not writing --snapshot-out: some lookups failed, and a partial snapshot would poison the next baseline`.** Some lookup failed this run, so no baseline was written. Re-run when the resolver is healthy.
 
